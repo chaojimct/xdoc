@@ -7,7 +7,7 @@
 - 内部路径依赖 **必须带 version**（否则发布到 crates.io 后解析不到）
 - 发布顺序正确：xdoc-gpui 依赖 xdoc-model，xdoc-model 依赖 findx2-pinyin
 - xdoc-gpui 精确 pin gpui-kit，且与源码里的 GPUI_KIT_VERSION 一致
-- 版本与 workspace version 一致（成员必须继承）
+- 三个库版本彼此一致（显式 semver，不继承 workspace）
 
 用法：python scripts/check_xdoc_publish.py [--root .]
 退出码非 0 = 有阻塞发布的问题。
@@ -46,7 +46,8 @@ def main() -> int:
 
     errors: list[str] = []
     workspace = load_manifest(root / "Cargo.toml")
-    ws_version = workspace["workspace"]["package"]["version"]
+    # 独立库仓库没有 App 版本（[workspace.package].version 可缺省）；存在时只用于展示。
+    ws_version = workspace.get("workspace", {}).get("package", {}).get("version")
     members = workspace["workspace"]["members"]
 
     def member_path(name: str) -> Path:
@@ -161,7 +162,10 @@ def main() -> int:
                 errors.append(f"{name}: {rs.relative_to(root)} 里引用了宿主 crate（应保持零业务依赖）")
 
 
-    print(f"app version       = {ws_version}（库版本独立，不继承）")
+    if ws_version:
+        print(f"app version       = {ws_version}（库版本独立，不继承）")
+    else:
+        print("app version       = (独立库仓库，无 App 版本)")
     print(f"lib version       = {lib_version}")
     print("publish order     = " + " -> ".join(PUBLISH_ORDER))
     if errors:
