@@ -1,4 +1,4 @@
-"""可复用库（findx2-pinyin → xdoc-model → xdoc-gpui）的发布前校验。
+"""可复用库（findx2-pinyin → xdoc-model → xdoc-ocr / xdoc-gpui）的发布前校验。
 
 不访问网络、不调用 cargo 之外的工具，适合在 CI 里跑：
 - 三个 crate 都在 workspace members 里
@@ -7,7 +7,7 @@
 - 内部路径依赖 **必须带 version**（否则发布到 crates.io 后解析不到）
 - 发布顺序正确：xdoc-gpui 依赖 xdoc-model，xdoc-model 依赖 findx2-pinyin
 - xdoc-gpui 精确 pin gpui-kit，且与源码里的 GPUI_KIT_VERSION 一致
-- 三个库版本彼此一致（显式 semver，不继承 workspace）
+- 四个库版本彼此一致（显式 semver，不继承 workspace）
 
 用法：python scripts/check_xdoc_publish.py [--root .]
 退出码非 0 = 有阻塞发布的问题。
@@ -22,12 +22,13 @@ import tomllib
 from pathlib import Path
 
 # 发布顺序 = 依赖顺序（先发的必须在前）
-PUBLISH_ORDER = ["findx2-pinyin", "xdoc-model", "xdoc-gpui"]
+PUBLISH_ORDER = ["findx2-pinyin", "xdoc-model", "xdoc-ocr", "xdoc-gpui"]
 
 # 每个 crate 依赖链上必须出现的内部 crate
 EXPECTED_INTERNAL_DEPS = {
     "findx2-pinyin": [],
     "xdoc-model": ["findx2-pinyin"],
+    "xdoc-ocr": ["xdoc-model"],
     "xdoc-gpui": ["xdoc-model"],
 }
 
@@ -116,7 +117,7 @@ def main() -> int:
     known = [v for v in lib_versions.values() if v]
     lib_version = known[0] if known else None
     if len(set(known)) > 1:
-        errors.append(f"三个库版本必须一致，当前: {lib_versions}")
+        errors.append(f"四个库版本必须一致，当前: {lib_versions}")
     if lib_version is None:
         errors.append("无法确定库版本（三个库都没有显式 semver version）")
         lib_version = "?"
@@ -154,7 +155,7 @@ def main() -> int:
             )
 
     # 渲染器不得反向依赖宿主（防止将来又把业务代码塞回去）
-    for name in ("xdoc-model", "xdoc-gpui"):
+    for name in ("xdoc-model", "xdoc-ocr", "xdoc-gpui"):
         crate_dir = member_path(name)
         for rs in crate_dir.rglob("*.rs"):
             text = rs.read_text(encoding="utf8", errors="ignore")
@@ -173,7 +174,7 @@ def main() -> int:
         for e in errors:
             print("  [FAIL] " + e)
         return 1
-    print("\n[OK] 三个 crate 的发布元数据、依赖链、发布顺序、gpui-kit pin 全部通过")
+    print("\n[OK] 四个 crate 的发布元数据、依赖链、发布顺序、gpui-kit pin 全部通过")
     return 0
 
 

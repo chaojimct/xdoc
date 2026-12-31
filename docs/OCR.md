@@ -1,5 +1,7 @@
 # OCR 子模块抽取调研（clipx-ocr → xdoc-ocr）
 
+> **落地状态（2026-12-31）**：已完成。crates/xdoc-ocr（0.3.0）承载引擎/后处理/二维码，xdoc_model::text_select 合并字格选区；FindX（indx2-content::ocr、indx2-gui-native::pdf_text）与 Clipx（clipx-ocr 队列壳、clipx-app::logic）均已切到共享实现，见 0.3.0 tag xdoc-v0.3.0。下文为原调研方案，保留作设计记录。
+
 > 2026-12-31。调研范围：`clipx/crates/clipx-ocr`（全量 6 文件）、`clipx-app/src/logic.rs` 的 OCR 选区纯逻辑、
 > `findx2-content/src/ocr.rs`、`findx2-gui-native/src/pdf_text.rs`。结论：**值得抽，做成独立 crate `xdoc-ocr`，
 > 但只搬"引擎 + 纯逻辑"，队列与落库留在 clipx**。本次仅出方案，未实施。

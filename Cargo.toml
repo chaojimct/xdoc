@@ -4,6 +4,7 @@ members = [
     "crates/findx2-pinyin",
     "crates/xdoc-model",
     "crates/xdoc-gpui",
+    "crates/xdoc-ocr",
 ]
 
 # 三个库各自显式 semver 且版本一致（由 scripts/check_xdoc_publish.py 强制）。

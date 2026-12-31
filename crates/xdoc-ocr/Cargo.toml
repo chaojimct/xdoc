@@ -1,0 +1,50 @@
+[package]
+name = "xdoc-ocr"
+version = "0.3.0"
+edition = "2021"
+rust-version = "1.92"
+description = "跨平台 OCR 引擎与后处理：Windows Media OCR / macOS Vision / RapidOCR ONNX（可选）+ 二维码识别"
+license = "MIT"
+repository = "https://github.com/chaojimct/xdoc"
+readme = "README.md"
+keywords = ["ocr", "rapidocr", "onnx", "windows-ocr", "vision"]
+categories = ["text-processing", "computer-vision"]
+
+[features]
+# 默认带二维码识别（纯 Rust，约 +几十 KB）；不需要可用 default-features = false 关掉。
+default = ["qr"]
+qr = ["dep:rqrr"]
+# 打开 RapidOCR 引擎代码（还需要按平台二选一：dynamic 由调用方提供 onnxruntime 动态库，
+# bundled 把 ort 静态链接进产物）。
+rapid = ["dep:rapidocr-core"]
+rapid-dynamic = ["rapid", "rapidocr-core/load-dynamic"]
+rapid-bundled = ["rapid", "rapidocr-core/download-binaries"]
+
+[dependencies]
+xdoc-model = { version = "0.3.0", path = "../xdoc-model", default-features = false }
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "bmp", "tiff", "webp", "gif"] }
+serde = { version = "1", features = ["derive"] }
+# 图片预览二维码识别：纯 Rust，无系统依赖。
+rqrr = { version = "0.10.1", default-features = false, optional = true }
+# RapidOCR ONNX：PP-OCRv6 small（det/cls/rec）。
+rapidocr-core = { version = "0.3.1", default-features = false, optional = true }
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62", features = [
+    "Media_Ocr",
+    "Globalization",
+    "Graphics_Imaging",
+    "Storage_Streams",
+    "Foundation",
+    "Foundation_Collections",
+    "Win32_System_WinRT",
+] }
+
+# macOS 系统 OCR（Vision）：objc2 消息发送直调，无 UI 依赖。
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6"
+objc2-foundation = { version = "0.3", features = ["NSString", "NSArray", "NSGeometry", "NSRange"] }
+
+[dev-dependencies]
+tempfile = "3"
+serde_json = "1"

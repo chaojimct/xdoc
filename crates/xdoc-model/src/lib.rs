@@ -59,6 +59,7 @@
 //! ```
 //! `image` / `text` / `hits` 这类基础能力不占重量级依赖，默认常开。
 
+pub mod text_select;
 #[cfg(feature = "csv")]
 pub mod csv;
 #[cfg(feature = "docx")]
