@@ -1,11 +1,11 @@
-"""可复用库（findx2-pinyin → xdoc-model → xdoc-ocr / xdoc-gpui）的发布前校验。
+"""可复用库（xdoc-pinyin → xdoc-model → xdoc-ocr / xdoc-gpui）的发布前校验。
 
 不访问网络、不调用 cargo 之外的工具，适合在 CI 里跑：
 - 三个 crate 都在 workspace members 里
 - 必需清单字段齐全（description / license / repository / readme，且 README 文件存在）
 - keywords ≤ 5、categories 非空
 - 内部路径依赖 **必须带 version**（否则发布到 crates.io 后解析不到）
-- 发布顺序正确：xdoc-gpui 依赖 xdoc-model，xdoc-model 依赖 findx2-pinyin
+- 发布顺序正确：xdoc-gpui 依赖 xdoc-model，xdoc-model 依赖 xdoc-pinyin
 - xdoc-gpui 精确 pin gpui-kit，且与源码里的 GPUI_KIT_VERSION 一致
 - 四个库版本彼此一致（显式 semver，不继承 workspace）
 
@@ -22,12 +22,12 @@ import tomllib
 from pathlib import Path
 
 # 发布顺序 = 依赖顺序（先发的必须在前）
-PUBLISH_ORDER = ["findx2-pinyin", "xdoc-model", "xdoc-ocr", "xdoc-gpui"]
+PUBLISH_ORDER = ["xdoc-pinyin", "xdoc-model", "xdoc-ocr", "xdoc-gpui"]
 
 # 每个 crate 依赖链上必须出现的内部 crate
 EXPECTED_INTERNAL_DEPS = {
-    "findx2-pinyin": [],
-    "xdoc-model": ["findx2-pinyin"],
+    "xdoc-pinyin": [],
+    "xdoc-model": ["xdoc-pinyin"],
     "xdoc-ocr": ["xdoc-model"],
     "xdoc-gpui": ["xdoc-model"],
 }

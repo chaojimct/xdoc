@@ -1,7 +1,7 @@
 [workspace]
 resolver = "2"
 members = [
-    "crates/findx2-pinyin",
+    "crates/xdoc-pinyin",
     "crates/xdoc-model",
     "crates/xdoc-gpui",
     "crates/xdoc-ocr",

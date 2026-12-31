@@ -1254,7 +1254,7 @@ pub fn match_hits(text: &str, needle: &str) -> Vec<std::ops::Range<usize>> {
     out
 }
 
-// `plain_ascii` / `pinyin_of` 来自 `findx2-pinyin`：全仓唯一拼音字母表。
+// `plain_ascii` / `pinyin_of` 来自 `xdoc-pinyin`：全仓唯一拼音字母表。
 // 以前这里复制了一份 `pinyin::ToPinyin` 调用，与内容索引各自维护，
 // 对 ü 的处理漂移（plain() 给 "lü"、查询和索引都是 "lv"），
 // 导致绿/女/吕/律/旅/略 全族「能搜到但预览不高亮」。
@@ -1274,7 +1274,7 @@ struct PinyinUnit {
 }
 
 fn pinyin_query_units(q: &str) -> Option<Vec<PinyinUnit>> {
-    use findx2_pinyin::{is_pinyin_syllable, split_pinyin_query, split_pinyin_query_loose};
+    use xdoc_pinyin::{is_pinyin_syllable, split_pinyin_query, split_pinyin_query_loose};
     if q.len() < 2 || !q.bytes().all(|b| b.is_ascii_lowercase()) {
         return None;
     }
@@ -1325,7 +1325,7 @@ fn pinyin_query_units(q: &str) -> Option<Vec<PinyinUnit>> {
 /// （`ti` / `t` / `chunti`）；否则把能当单字母首字母的前缀逐字母拆开，余下仍是前缀
 /// （`ct` → c + t；`cti` → c + ti）。
 fn split_tail_units(tail: &str, out: &mut Vec<String>) {
-    use findx2_pinyin::syllables_with_prefix;
+    use xdoc_pinyin::syllables_with_prefix;
     let bytes = tail.as_bytes();
     let is_prefix = |s: &str| !syllables_with_prefix(s).is_empty();
     if bytes.is_empty() || !bytes.iter().all(|b| b.is_ascii_lowercase()) || is_prefix(tail) {
@@ -1352,7 +1352,7 @@ fn split_tail_units(tail: &str, out: &mut Vec<String>) {
 /// `m`+`chun`+`tian`、`mctian` = `m`+`c`+`tian`、`mact` = `ma`+`c`+`t`）/
 /// 纯首字母（`mct`）/ 半截尾音（`machunti`、`mchunti`）。
 fn pinyin_hits(text: &str, query: &str) -> Vec<std::ops::Range<usize>> {
-    use findx2_pinyin::{fuzzy_variants, pinyin_of};
+    use xdoc_pinyin::{fuzzy_variants, pinyin_of};
     struct Item {
         start: usize,
         end: usize,
@@ -1360,7 +1360,7 @@ fn pinyin_hits(text: &str, query: &str) -> Vec<std::ops::Range<usize>> {
     }
     let mut seq: Vec<Item> = Vec::new();
     for (i, ch) in text.char_indices() {
-        // `pinyin_of` 来自 findx2-pinyin（全仓唯一拼音字母表，ü 已归一化为 v）。
+        // `pinyin_of` 来自 xdoc-pinyin（全仓唯一拼音字母表，ü 已归一化为 v）。
         let Some((plain, _)) = pinyin_of(ch) else {
             continue;
         };
@@ -2037,17 +2037,17 @@ mod tests {
 mod pinyin_ascii_tests {
     use super::match_hits;
 
-    /// 共享字母表必须已归一化 ü → v（唯一来源：findx2-pinyin）。
+    /// 共享字母表必须已归一化 ü → v（唯一来源：xdoc-pinyin）。
     /// 这条断言不是为了测 GUI：它保证 GUI 依赖的那个 crate 里口径没变。
     #[test]
     fn shared_pinyin_table_normalizes_umlaut() {
-        use findx2_pinyin::{pinyin_of, plain_ascii, pinyin_texts};
+        use xdoc_pinyin::{pinyin_of, plain_ascii, pinyin_texts};
         assert_eq!(plain_ascii("lü"), "lv");
         assert_eq!(plain_ascii("lüe"), "lve");
         assert_eq!(plain_ascii("nü"), "nv");
         assert_eq!(plain_ascii("nüe"), "nve");
         assert_eq!(pinyin_of('绿').map(|p| p.0), Some("lv"));
-        // 全拼文本末尾会追加 2 阶连写 n-gram（`lv zheng lvzheng`，见 findx2-pinyin::pinyin_texts）；
+        // 全拼文本末尾会追加 2 阶连写 n-gram（`lv zheng lvzheng`，见 xdoc-pinyin::pinyin_texts）；
         // 这里只钉 ü→v 归一化：单独音节必须是 `lv` 而不是 `lü`。
         let full = pinyin_texts("绿证").1;
         assert_eq!(full, "lv zheng lvzheng");

@@ -3,8 +3,8 @@
 #   powershell -ExecutionPolicy Bypass -File scripts/publish-xdoc.ps1 -DryRun     # 只演练，不真发
 #   powershell -ExecutionPolicy Bypass -File scripts/publish-xdoc.ps1            # 真发
 #
-# 发布顺序（硬性）：findx2-pinyin -> xdoc-model -> xdoc-ocr -> xdoc-gpui
-#   xdoc-model 依赖 findx2-pinyin，xdoc-ocr/xdoc-gpui 依赖 xdoc-model；
+# 发布顺序（硬性）：xdoc-pinyin -> xdoc-model -> xdoc-ocr -> xdoc-gpui
+#   xdoc-model 依赖 xdoc-pinyin，xdoc-ocr/xdoc-gpui 依赖 xdoc-model；
 #   crates.io 只按 version 解析，所以被依赖方必须**先**存在。
 #
 # 前置：
@@ -22,7 +22,7 @@ $ErrorActionPreference = 'Continue'
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
 
-$order = @('findx2-pinyin', 'xdoc-model', 'xdoc-ocr', 'xdoc-gpui')
+$order = @('xdoc-pinyin', 'xdoc-model', 'xdoc-ocr', 'xdoc-gpui')
 
 # crates.io 发布后索引约需 30~90 秒才对新请求可见；不等就会在下一个 crate 上
 # 报 `no matching package named ...`。真发模式必须逐个等。
@@ -71,7 +71,7 @@ foreach ($crate in $order) {
     $out | ForEach-Object { "   $_" }
     if ($LASTEXITCODE -ne 0) {
         $text = ($out | Out-String)
-        $internal = @('findx2-pinyin', 'xdoc-model', 'xdoc-ocr', 'xdoc-gpui')
+        $internal = @('xdoc-pinyin', 'xdoc-model', 'xdoc-ocr', 'xdoc-gpui')
         $missing = $internal | Where-Object { $text -match "no matching package named ``$_`` found" }
         if ($DryRun -and $missing) {
             # 演练时依赖还没真发出来是**预期**的：crates.io 只按 version 解析。
@@ -84,7 +84,7 @@ foreach ($crate in $order) {
         if ($text -match 'verified email address is required') {
             $hint = "  原因：邮箱未验证 —— crates.io 要求先验证邮箱才能发布。处理：打开 https://crates.io/settings/profile 设置并验证邮箱（点邮件里的链接），页面显示 verified 后重跑本脚本。"
         } elseif ($text -match 'cannot update the lock file') {
-            $hint = "  原因：Cargo.lock 与 manifest 版本不一致（bump 库版本后忘了更新锁）。处理：cargo update -p xdoc-gpui -p xdoc-ocr -p xdoc-model -p findx2-pinyin，提交 Cargo.lock 后重跑。"
+            $hint = "  原因：Cargo.lock 与 manifest 版本不一致（bump 库版本后忘了更新锁）。处理：cargo update -p xdoc-gpui -p xdoc-ocr -p xdoc-model -p xdoc-pinyin，提交 Cargo.lock 后重跑。"
         } elseif ($text -match 'no matching package named') {
             $hint = "  原因：依赖方还没发到 crates.io（索引延迟或顺序错）。真发模式脚本已内置等待，稍后重跑即可。"
         } elseif ($text -match '403|Forbidden|does not have permission') {

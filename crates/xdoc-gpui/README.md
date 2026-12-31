@@ -57,7 +57,7 @@ xdoc-gpui = { git = "https://github.com/chaojimct/findx", rev = "<commit-sha>", 
 ```
 
 Cargo 会在该仓库的 workspace 里按名字找到这两个成员；`xdoc-gpui` 对 `xdoc-model`、
-`findx2-pinyin` 的 path 依赖会在**同一个 checkout 内**解析，所以照常工作。
+`xdoc-pinyin` 的 path 依赖会在**同一个 checkout 内**解析，所以照常工作。
 
 > 注意：git 依赖会拉取整个仓库快照（含 FindX 应用本体），首次构建会稍慢；
 > 这也是最终建议发 crates.io 的原因——发布后用户只下载两个 crate。
@@ -76,7 +76,7 @@ Cargo 会在该仓库的 workspace 里按名字找到这两个成员；`xdoc-gpu
 | | 版本 | 说明 |
 |---|---|---|
 | FindX App | `2.8.7` | 安装包/服务版本，bump 频率高 |
-| `xdoc-*` / `findx2-pinyin` | `0.2.0` | 库的公共 API 版本；`0.x` 期间 minor 变更可能有破坏性 |
+| `xdoc-*` / `xdoc-pinyin` | `0.4.0` | 库的公共 API 版本；`0.x` 期间 minor 变更可能有破坏性 |
 
 为什么要分开：App 每次发版都会 bump 版本，但库的公共 API 没变；
 混在一起会让下游每次无意义地升级依赖，也让"库是否兼容"无从判断。
@@ -219,7 +219,7 @@ pub trait ImageProvider {
 三个可复用 crate 构成**发布链**，必须按依赖顺序发：
 
 ```text
-findx2-pinyin  →  xdoc-model  →  xdoc-gpui
+xdoc-pinyin  →  xdoc-model  →  xdoc-gpui
 ```
 
 `crates.io` 只按 `version` 解析依赖，被依赖方必须先存在。一条命令：

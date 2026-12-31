@@ -64,7 +64,7 @@ xdoc-model = { version = "*", default-features = false, features = ["docx", "pin
 | `msg`（默认） | cfb | Outlook .msg |
 | `text`（默认） | — | RTF 文本摘录 |
 | `pdf`（默认） | hayro / image(png) | PDF 页面光栅（纯 Rust，无原生动态库） |
-| `pinyin`（默认） | findx2-pinyin | 拼音命中定位 |
+| `pinyin`（默认） | xdoc-pinyin | 拼音命中定位 |
 
 基础依赖只有 `quick-xml` 和 `encoding_rs`（体积很小）。
 
@@ -130,7 +130,7 @@ let lines = pdf.extract_text_lines(0)?;           // 归一化文本行/词框�
 并在 `tests/` 里留公开 fixture——否则「看起来支持」会变成长期错觉。
 ## 发布
 
-本 crate 是发布链的中间环节：`findx2-pinyin → xdoc-model → xdoc-gpui`。
+本 crate 是发布链的中间环节：`xdoc-pinyin → xdoc-model → xdoc-gpui`。
 发布请用仓库根目录的脚本（含静态校验与顺序保障）：
 
 ```powershell

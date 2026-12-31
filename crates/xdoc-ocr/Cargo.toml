@@ -1,6 +1,6 @@
 [package]
 name = "xdoc-ocr"
-version = "0.3.0"
+version = "0.4.0"
 edition = "2021"
 rust-version = "1.92"
 description = "跨平台 OCR 引擎与后处理：Windows Media OCR / macOS Vision / RapidOCR ONNX（可选）+ 二维码识别"
@@ -21,7 +21,7 @@ rapid-dynamic = ["rapid", "rapidocr-core/load-dynamic"]
 rapid-bundled = ["rapid", "rapidocr-core/download-binaries"]
 
 [dependencies]
-xdoc-model = { version = "0.3.0", path = "../xdoc-model", default-features = false }
+xdoc-model = { version = "0.4.0", path = "../xdoc-model", default-features = false }
 image = { version = "0.25", default-features = false, features = ["png", "jpeg", "bmp", "tiff", "webp", "gif"] }
 serde = { version = "1", features = ["derive"] }
 # 图片预览二维码识别：纯 Rust，无系统依赖。

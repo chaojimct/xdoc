@@ -1,4 +1,4 @@
-# findx2-pinyin
+# xdoc-pinyin
 
 拼音字母表（**全仓唯一实现**）。
 
@@ -28,7 +28,7 @@ GUI 预览三处共用同一份口径，避免"同一份字母表多个副本各
 ## API
 
 ```rust
-use findx2_pinyin::{pinyin_of, pinyin_texts, split_pinyin_query, plain_ascii};
+use xdoc_pinyin::{pinyin_of, pinyin_texts, split_pinyin_query, plain_ascii};
 
 pinyin_of('绿');                        // Some(("lv", 'l'))
 pinyin_texts("绿证");                   // ("lz", "lv zheng")
