@@ -1,0 +1,13 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/findx2-pinyin",
+    "crates/xdoc-model",
+    "crates/xdoc-gpui",
+]
+
+# 三个库各自显式 semver 且版本一致（由 scripts/check_xdoc_publish.py 强制）。
+# 这里刻意不设 [workspace.package].version：库版本独立于任何 App 版本。
+[workspace.package]
+edition = "2021"
+license = "MIT"
