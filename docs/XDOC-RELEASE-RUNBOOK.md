@@ -1,17 +1,17 @@
-# 可复用库发版手册（xdoc-model / xdoc-gpui / findx2-pinyin）
+# 可复用库发版手册（xdoc-model / xdoc-gpui / xdoc-ocr / findx2-pinyin）
 
 > **给 AI / 维护者的执行手册**。照着做即可，不需要另外问人。
-> 状态基线（2026-12）：App `2.8.7`，库 `0.2.0`，`gpui-kit = 0.9.1`。
-> 相关代码：`crates/findx2-pinyin`、`crates/xdoc-model`、`crates/xdoc-gpui`。
+> 状态基线（2026-12）：App `2.8.8`，库 `0.3.0`，`gpui-kit = 0.9.1`。
+> 相关代码：`crates/findx2-pinyin`、`crates/xdoc-model`、`crates/xdoc-ocr`、`crates/xdoc-gpui`。
 
 ---
 
 ## 0. 速查（TL;DR）
 
 ```powershell
-# ① bump 库版本：改 3 个 manifest 的 version + 2 处内部依赖 version
+# ① bump 库版本：改 4 个 manifest 的 version + 3 处内部依赖 version
 # ② 更新锁文件
-cargo update -p findx2-pinyin -p xdoc-model -p xdoc-gpui
+cargo update -p findx2-pinyin -p xdoc-model -p xdoc-ocr -p xdoc-gpui
 # ③ 提交（发布要求工作区干净）
 git add -A; git commit -m "chore(xdoc): release X.Y.Z"; git push
 # ④ 校验 + 演练
@@ -24,7 +24,7 @@ git tag -a xdoc-vX.Y.Z -m "xdoc X.Y.Z"; git push origin xdoc-vX.Y.Z
 # ⑦ 验收（见 §7）
 ```
 
-发布顺序是**硬约束**：`findx2-pinyin → xdoc-model → xdoc-gpui`。
+发布顺序是**硬约束**：`findx2-pinyin → xdoc-model → xdoc-ocr / xdoc-gpui`。
 
 ---
 
@@ -33,7 +33,7 @@ git tag -a xdoc-vX.Y.Z -m "xdoc X.Y.Z"; git push origin xdoc-vX.Y.Z
 | 对象 | 当前版本 | 谁决定 | bump 时机 |
 |---|---|---|---|
 | FindX App（安装包/服务） | `2.7.3` | `Cargo.toml` 的 `[workspace.package].version` + `installer/FindX.iss` | 每次 App 发版 |
-| 三个可复用库 | `0.2.0` | 各自 `Cargo.toml` 的**显式** `version` | 库的公共 API / 行为变化时 |
+| 四个可复用库 | `0.3.0` | 各自 `Cargo.toml` 的**显式** `version` | 库的公共 API / 行为变化时 |
 
 **为什么分开**：App 每版都 bump，但库 API 可能没变；绑在一起会让下游无意义升级、也无法判断"库是否兼容"。
 
@@ -44,9 +44,9 @@ git tag -a xdoc-vX.Y.Z -m "xdoc X.Y.Z"; git push origin xdoc-vX.Y.Z
 | 只修 bug、渲染效果修正、文档 | `patch`（0.1.0 → 0.1.1） |
 | 新增 API、新增格式支持（向后兼容） | `minor`（0.1.1 → 0.2.0） |
 | 破坏性：删改公开函数签名、`DocTheme` 字段增减、gpui-kit 大版本 | `minor` +1（0.x 期间 minor 可破坏），并在 README 兼容矩阵标注 |
-| 三个库必须**同版本号** | 由 `check_xdoc_publish.py` 强制 |
+| 四个库必须**同版本号** | 由 `check_xdoc_publish.py` 强制 |
 
-> App 版本与库版本**没有任何继承关系**。三个库的 `version.workspace = true` 是被校验器**明令禁止**的（防回退）。
+> App 版本与库版本**没有任何继承关系**。四个库的 `version.workspace = true` 是被校验器**明令禁止**的（防回退）。
 
 ---
 
@@ -58,9 +58,9 @@ git tag -a xdoc-vX.Y.Z -m "xdoc X.Y.Z"; git push origin xdoc-vX.Y.Z
      `400 Bad Request: A verified email address is required to publish crates to crates.io`
 2. **API token**（https://crates.io/settings/tokens → New Token）
    - scope 至少 `publish-new` + `publish-update`
-   - 建议把范围限制在 `findx2-pinyin`、`xdoc-model`、`xdoc-gpui` 三个 crate
+   - 建议把范围限制在 `findx2-pinyin`、`xdoc-model`、`xdoc-ocr`、`xdoc-gpui` 四个 crate
    - 本地写入：`cargo login <token>` → `%USERPROFILE%\.cargo\credentials.toml`
-3. **三个 crate 名所有权**：`findx2-pinyin`、`xdoc-model`、`xdoc-gpui`（当前均归本账号）
+3. **四个 crate 名所有权**：`findx2-pinyin`、`xdoc-model`、`xdoc-ocr`、`xdoc-gpui`（当前均归本账号）
 4. **工具链**：cargo/rustc ≥ 1.75（实际 1.99.1）、Python 3.11+（`tomllib`）、PowerShell 5.1+
 
 ---
@@ -69,12 +69,13 @@ git tag -a xdoc-vX.Y.Z -m "xdoc X.Y.Z"; git push origin xdoc-vX.Y.Z
 
 ### 3.1 bump 版本
 
-需要改 **5 处**（三个 `version` + 两处内部依赖版本，必须保持一致）：
+需要改 **7 处**（四个 `version` + 三处内部依赖版本，必须保持一致）：
 
 | 文件 | 改什么 |
 |---|---|
 | `crates/findx2-pinyin/Cargo.toml` | `version = "X.Y.Z"` |
 | `crates/xdoc-model/Cargo.toml` | `version = "X.Y.Z"`；`findx2-pinyin = { version = "X.Y.Z", path = "..." }` |
+| `crates/xdoc-ocr/Cargo.toml` | `version = "X.Y.Z"`；`xdoc-model = { version = "X.Y.Z", path = "..." }` |
 | `crates/xdoc-gpui/Cargo.toml` | `version = "X.Y.Z"`；`xdoc-model = { version = "X.Y.Z", path = "..." }` |
 
 漏改任何一处，`check_xdoc_publish.py` 会直接报错（这是刻意的：发布出去的
@@ -83,7 +84,7 @@ git tag -a xdoc-vX.Y.Z -m "xdoc X.Y.Z"; git push origin xdoc-vX.Y.Z
 ### 3.2 更新锁文件
 
 ```powershell
-cargo update -p findx2-pinyin -p xdoc-model -p xdoc-gpui
+cargo update -p findx2-pinyin -p xdoc-model -p xdoc-ocr -p xdoc-gpui
 git add Cargo.lock
 ```
 
@@ -121,7 +122,7 @@ powershell -File scripts/publish-xdoc.ps1 -DryRun
 
 > **已知版本漂移（2026-12-31 实测）**：本地 `findx2-pinyin` 已新增 `syllables_with_prefix`（xdoc-model 的
 > `split_tail_units` 在用），但 crates.io 上仍是缺这个函数的旧 0.2.0，于是 `publish-xdoc.ps1 -DryRun`
-> 在 xdoc-model 的 verify 阶段报 `no syllables_with_prefix in the root`。下次发版前先把三个库一起 bump
+> 在 xdoc-model 的 verify 阶段报 `no syllables_with_prefix in the root`。下次发版前先把四个库一起 bump
 > 到下一个版本（如 0.2.1），按顺序先发 `findx2-pinyin`（带新函数）再发后两个即可。
 > 另：独立仓库根 `Cargo.toml` 没有 `[workspace.package].version`（库版本独立于 App），脚本已兼容。
 
@@ -153,7 +154,7 @@ tag 是 git 依赖的固定锚点，**不要重打/强推**（下游可能已 `r
 
 ```powershell
 # ① 版本与 yank 状态
-foreach($n in 'findx2-pinyin','xdoc-model','xdoc-gpui'){
+foreach($n in 'findx2-pinyin','xdoc-model','xdoc-ocr','xdoc-gpui'){
   (Invoke-RestMethod "https://crates.io/api/v1/crates/$n").crate |
     Select-Object name, max_version, newest_version
 }
@@ -166,7 +167,7 @@ cargo generate-lockfile
 # ③ 文档站/README 兼容矩阵是否已改成新版本
 ```
 
-**验收标准**：`max_version` == 新版本；锁文件里三个 crate 来源是 registry；
+**验收标准**：`max_version` == 新版本；锁文件里四个 crate 来源是 registry；
 tag 已推送；README 兼容矩阵已更新。
 
 ---
