@@ -119,6 +119,12 @@ powershell -File scripts/publish-xdoc.ps1 -DryRun
 `[DryRun] 跳过：依赖 ... 尚未发布`（正常——crates.io 只按 version 解析，依赖还没发出来）。
 **`exit 0` 即通过。**
 
+> **已知版本漂移（2026-12-31 实测）**：本地 `findx2-pinyin` 已新增 `syllables_with_prefix`（xdoc-model 的
+> `split_tail_units` 在用），但 crates.io 上仍是缺这个函数的旧 0.2.0，于是 `publish-xdoc.ps1 -DryRun`
+> 在 xdoc-model 的 verify 阶段报 `no syllables_with_prefix in the root`。下次发版前先把三个库一起 bump
+> 到下一个版本（如 0.2.1），按顺序先发 `findx2-pinyin`（带新函数）再发后两个即可。
+> 另：独立仓库根 `Cargo.toml` 没有 `[workspace.package].version`（库版本独立于 App），脚本已兼容。
+
 ### 3.6 真发
 
 ```powershell
